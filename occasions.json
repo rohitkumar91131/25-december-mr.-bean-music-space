@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-25T21:24:54.497Z",
+  "occasions": [
+    {
+      "id": "christmas",
+      "name": "Christmas",
+      "folder": "christmas songs",
+      "startDate": "2026-12-25",
+      "endDate": "2026-12-25",
+      "repeatYearly": true,
+      "tracks": [
+        "christmas-everything-playlist.mp3",
+        "christmas-golden-era.mp3"
+      ]
+    },
+    {
+      "id": "new-year",
+      "name": "New Year",
+      "folder": "new year",
+      "startDate": "2027-01-01",
+      "endDate": "2027-01-01",
+      "repeatYearly": true,
+      "tracks": [
+        "NEW YEAR BOLLYWOOD  PARTY MIX MASHUP 2024 _ _3 _ NON STOP BOLLYWOOD DANCE PARTY MIX 2024(MP3_160K).mp3",
+        "New Year Mix 2027 _ The Best Remixes _ Mashups Of Popular Songs _ EDM Bass Music 🔥(MP3_160K).mp3",
+        "New Years Playlist 🎉🥂✨🎆🎇🎊(MP3_160K).mp3"
+      ]
+    }
+  ]
+}

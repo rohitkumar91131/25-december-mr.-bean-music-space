@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mr. Bean · Music Space Studio</title>
+<style>
+  :root {
+    --bg: #0c121a; --panel: #131c28; --raised: #1c2839; --inset: #0e1621;
+    --text: #f4f7fb; --muted: #98abc4; --line: #28384d; --accent: #7ee8b7;
+    --accent-fg: #0d1d17; --danger: #c63d55; --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  h1 { margin: 0; font-size: 18px; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  button { cursor: pointer; font: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--raised); color: var(--text); padding: 8px 12px; transition: .15s; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  button.danger { background: rgba(198,61,85,.18); border-color: var(--danger); color: #ffb4c2; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .occ-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .occ-item { text-align: left; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; background: var(--inset); }
+  .occ-item.active { border-color: var(--accent); background: var(--raised); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .occ-top { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14px; }
+  .occ-meta { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .badge { padding: 2px 6px; border-radius: 999px; font-size: 10px; background: rgba(126,232,183,.14); color: var(--accent); border: 1px solid rgba(126,232,183,.3); }
+  .badge.once { background: rgba(251,191,36,.14); color: var(--warn); border-color: rgba(251,191,36,.3); }
+  .git-box { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .git-stat { font-size: 12px; color: var(--muted); }
+  main { padding: 24px 28px 60px; max-width: 1100px; width: 100%; }
+  .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .topbar h2 { margin: 0; font-size: 22px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+  .card h3 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+  input[type="text"], input[type="date"] { background: var(--inset); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; }
+  .check-row { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 13px; padding-top: 20px; }
+  .check-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .dropzone { border: 2px dashed var(--line); border-radius: 12px; padding: 22px; text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 16px; transition: .15s; cursor: pointer; }
+  .dropzone.drag { border-color: var(--accent); background: rgba(126,232,183,.08); color: var(--text); }
+  .track-list { display: flex; flex-direction: column; gap: 10px; }
+  .track { background: var(--inset); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .track-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .track-name { font-weight: 600; font-size: 14px; word-break: break-word; }
+  .track-size { font-size: 12px; color: var(--muted); }
+  .track-size.warn { color: var(--warn); }
+  .track audio { width: 100%; height: 36px; }
+  .track-actions { display: flex; gap: 6px; }
+  .track-actions button { padding: 5px 10px; font-size: 12px; }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--raised); border: 1px solid var(--accent); padding: 12px 16px; border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.5); z-index: 99; max-width: 420px; font-size: 13px; display: none; }
+  .toast.show { display: block; }
+  .toast.err { border-color: var(--danger); color: #ffb4c2; }
+  @media (max-width: 860px) { body { grid-template-columns: 1fr; } aside { position: static; height: auto; } }
+</style>
+</head>
+<body>
+  <aside>
+    <div>
+      <h1>🎵 Music Space Studio</h1>
+      <div class="sub">Mr. Bean Music Space · localhost</div>
+    </div>
+    <button class="primary" id="newBtn">+ New Occasion</button>
+    <div class="occ-list" id="occList"></div>
+    <div class="git-box">
+      <div class="git-stat" id="gitStat">Checking git status…</div>
+      <button class="primary" id="pushBtn">⬆ Commit &amp; Push to GitHub</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h2 id="editorTitle">Select or create an occasion</h2>
+        <div class="sub" id="validitySummary"></div>
+      </div>
+      <div class="actions">
+        <button id="saveBtn" class="primary">💾 Save Occasion</button>
+        <button id="deleteBtn" class="danger">🗑 Delete</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <h3>1. Schedule &amp; Validity</h3>
+      <div class="grid-2">
+        <label>Occasion Name
+          <input type="text" id="fName" placeholder="e.g. Fauji Movie Release">
+        </label>
+        <label>Occasion ID (match Icon Studio slug!)
+          <input type="text" id="fId" placeholder="e.g. fauji">
+        </label>
+        <label>Folder Name in Repo
+          <input type="text" id="fFolder" placeholder="e.g. fauji">
+        </label>
+        <label>Start Date (IST)
+          <input type="date" id="fStart">
+        </label>
+        <label>End Date (IST)
+          <input type="date" id="fEnd">
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="fRepeat">
+          Repeat every year (e.g. Christmas, New Year)
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>
+        <span>2. MP3 Tracks (<span id="trackCount">0</span>)</span>
+        <span class="sub">Max 98 MB per MP3 (GitHub limit is 100 MB)</span>
+      </h3>
+      <div class="dropzone" id="dropzone">
+        <strong>Drop .mp3 files here</strong> or click to browse — uploaded directly into this occasion folder
+        <input type="file" id="fileInput" multiple accept=".mp3,audio/mpeg" style="display:none;">
+      </div>
+      <div class="track-list" id="trackList"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+let state = { occasions: [], git: { changes: [] }, maxTrackBytes: 98 * 1024 * 1024 };
+let currentId = null;
+let isNew = false;
+
+const $ = id => document.getElementById(id);
+const slugify = v => String(v || "").normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const fmtSize = b => b >= 1024 * 1024 ? (b / 1024 / 1024).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
+
+function toast(msg, err = false) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("show"), 4500);
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function updateValiditySummary() {
+  const start = $("fStart").value, end = $("fEnd").value || start, repeat = $("fRepeat").checked;
+  if (!start) { $("validitySummary").textContent = "Pick a start and end date"; return; }
+  const range = start === end ? start : `${start} → ${end}`;
+  $("validitySummary").textContent = repeat
+    ? `Repeats every year · Valid window: ${range.replace(/\d{4}-/g, "")} (IST)`
+    : `One-time event · Valid: ${range} (IST)`;
+}
+
+function renderSidebar() {
+  const list = $("occList");
+  list.innerHTML = "";
+  for (const occ of state.occasions) {
+    const btn = document.createElement("button");
+    btn.className = "occ-item" + (occ.id === currentId && !isNew ? " active" : "");
+    const range = occ.startDate === occ.endDate ? occ.startDate : `${occ.startDate} → ${occ.endDate}`;
+    btn.innerHTML = `
+      <div class="occ-top">
+        <span>${occ.name}</span>
+        <span>${(occ.tracks || []).length} 🎵</span>
+      </div>
+      <div class="occ-meta">
+        <span class="badge ${occ.repeatYearly ? "" : "once"}">${occ.repeatYearly ? "Yearly" : "One-time"}</span>
+        <span>${range}</span>
+      </div>
+    `;
+    btn.onclick = () => selectOccasion(occ.id);
+    list.append(btn);
+  }
+  const n = state.git?.changes?.length || 0;
+  $("gitStat").textContent = n ? `${n} git status item(s) on ${state.git.branch}` : `Clean · synced with GitHub (${state.git?.branch || "main"})`;
+}
+
+function renderTracks() {
+  const occ = !isNew ? state.occasions.find(o => o.id === currentId) : null;
+  const tracks = occ?.tracks || [];
+  $("trackCount").textContent = String(tracks.length);
+  const list = $("trackList");
+  list.innerHTML = "";
+  if (!tracks.length) {
+    list.innerHTML = `<div class="sub">${isNew ? "Save the occasion first, then drop MP3 files above." : "No MP3 files in this folder yet."}</div>`;
+    return;
+  }
+  for (const t of tracks) {
+    const warn = t.size > 50 * 1024 * 1024;
+    const row = document.createElement("div");
+    row.className = "track";
+    row.innerHTML = `
+      <div class="track-top">
+        <div>
+          <div class="track-name">${t.name}</div>
+          <div class="track-size ${warn ? "warn" : ""}">${fmtSize(t.size)}${warn ? " · Large file (>50 MB)" : ""}</div>
+        </div>
+        <div class="track-actions">
+          <button type="button" data-ren>Rename</button>
+          <button type="button" class="danger" data-del>Delete</button>
+        </div>
+      </div>
+      <audio controls preload="none" src="/audio/${encodeURIComponent(occ.folder)}/${encodeURIComponent(t.name)}"></audio>
+    `;
+    row.querySelector("[data-ren]").onclick = async () => {
+      const next = prompt("New MP3 filename:", t.name);
+      if (!next || next === t.name) return;
+      try {
+        const data = await api(`/api/occasions/${encodeURIComponent(currentId)}/track`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from: t.name, to: next }),
+        });
+        state.occasions = data.occasions; state.git = data.git;
+        renderSidebar(); renderTracks();
+        toast("Track renamed");
+      } catch (e) { toast(e.message, true); }
+    };
+    row.querySelector("[data-del]").onclick = async () => {
+      if (!confirm(`Delete "${t.name}"?`)) return;
+      try {
+        const data = await api(`/api/occasions/${encodeURIComponent(currentId)}/track?filename=${encodeURIComponent(t.name)}`, { method: "DELETE" });
+        state.occasions = data.occasions; state.git = data.git;
+        renderSidebar(); renderTracks();
+        toast(`Deleted ${t.name}`);
+      } catch (e) { toast(e.message, true); }
+    };
+    list.append(row);
+  }
+}
+
+async function uploadFiles(fileList) {
+  if (isNew) return toast("Save the occasion first before uploading tracks.", true);
+  const files = Array.from(fileList || []);
+  for (const file of files) {
+    if (!/\.mp3$/i.test(file.name)) { toast(`Skipped ${file.name} (only .mp3 supported)`, true); continue; }
+    if (file.size > state.maxTrackBytes) { toast(`Skipped ${file.name} (>98 MB exceeds GitHub limit)`, true); continue; }
+    toast(`Uploading ${file.name} (${fmtSize(file.size)})…`);
+    try {
+      const data = await api(`/api/occasions/${encodeURIComponent(currentId)}/track?filename=${encodeURIComponent(file.name)}`, {
+        method: "POST", body: file,
+      });
+      state.occasions = data.occasions; state.git = data.git;
+      renderSidebar(); renderTracks();
+      toast(`Uploaded ${data.filename}`);
+    } catch (e) { toast(`Upload failed (${file.name}): ${e.message}`, true); }
+  }
+}
+
+function selectOccasion(id) {
+  const occ = state.occasions.find(o => o.id === id);
+  if (!occ) return;
+  isNew = false; currentId = occ.id;
+  $("editorTitle").textContent = occ.name;
+  $("fName").value = occ.name;
+  $("fId").value = occ.id;
+  $("fFolder").value = occ.folder;
+  $("fStart").value = occ.startDate || "";
+  $("fEnd").value = occ.endDate || occ.startDate || "";
+  $("fRepeat").checked = Boolean(occ.repeatYearly);
+  $("deleteBtn").disabled = false;
+  updateValiditySummary();
+  renderSidebar(); renderTracks();
+}
+
+function startNewOccasion() {
+  isNew = true; currentId = null;
+  const today = new Date().toISOString().slice(0, 10);
+  $("editorTitle").textContent = "New Music Occasion";
+  $("fName").value = ""; $("fId").value = ""; $("fFolder").value = "";
+  $("fStart").value = today; $("fEnd").value = today; $("fRepeat").checked = false;
+  $("deleteBtn").disabled = true;
+  updateValiditySummary();
+  renderSidebar(); renderTracks();
+  $("fName").focus();
+}
+
+$("fName").oninput = () => {
+  if (isNew) {
+    const s = slugify($("fName").value);
+    $("fId").value = s; $("fFolder").value = s;
+  }
+};
+$("fStart").onchange = () => {
+  if (!$("fEnd").value || $("fEnd").value < $("fStart").value) $("fEnd").value = $("fStart").value;
+  updateValiditySummary();
+};
+$("fEnd").onchange = updateValiditySummary;
+$("fRepeat").onchange = updateValiditySummary;
+
+$("newBtn").onclick = startNewOccasion;
+$("saveBtn").onclick = async () => {
+  try {
+    const payload = {
+      previousId: isNew ? null : currentId,
+      name: $("fName").value.trim(),
+      id: $("fId").value.trim(),
+      folder: $("fFolder").value.trim(),
+      startDate: $("fStart").value,
+      endDate: $("fEnd").value || $("fStart").value,
+      repeatYearly: $("fRepeat").checked,
+    };
+    const data = await api("/api/occasions", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+    });
+    state.occasions = data.occasions; state.git = data.git;
+    selectOccasion(data.occasion.id);
+    toast(`Saved "${data.occasion.name}" to occasions.json`);
+  } catch (e) { toast(e.message, true); }
+};
+
+$("deleteBtn").onclick = async () => {
+  if (isNew || !currentId) return;
+  const occ = state.occasions.find(o => o.id === currentId);
+  if (!confirm(`Remove "${occ?.name}" from occasions.json?`)) return;
+  const delFiles = confirm(`Also delete folder "${occ?.folder}" and all its MP3 files?`);
+  try {
+    const data = await api(`/api/occasions/${encodeURIComponent(currentId)}?deleteFolder=${delFiles ? 1 : 0}`, { method: "DELETE" });
+    state.occasions = data.occasions; state.git = data.git;
+    if (state.occasions.length) selectOccasion(state.occasions[0].id);
+    else startNewOccasion();
+    toast("Occasion removed");
+  } catch (e) { toast(e.message, true); }
+};
+
+$("dropzone").onclick = () => $("fileInput").click();
+$("fileInput").onchange = e => uploadFiles(e.target.files);
+$("dropzone").ondragover = e => { e.preventDefault(); $("dropzone").classList.add("drag"); };
+$("dropzone").ondragleave = () => $("dropzone").classList.remove("drag");
+$("dropzone").ondrop = e => { e.preventDefault(); $("dropzone").classList.remove("drag"); uploadFiles(e.dataTransfer.files); };
+
+$("pushBtn").onclick = async () => {
+  const btn = $("pushBtn");
+  btn.disabled = true; btn.textContent = "Pushing…";
+  try {
+    const data = await api("/api/git/push", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "Update occasion music via Music Studio" }),
+    });
+    state.git = data.git; renderSidebar();
+    toast("Pushed to GitHub! " + (data.push || ""));
+  } catch (e) { toast("Push failed: " + e.message, true); }
+  finally { btn.disabled = false; btn.textContent = "⬆ Commit & Push to GitHub"; }
+};
+
+async function init() {
+  state = await api("/api/state");
+  renderSidebar();
+  if (state.occasions.length) selectOccasion(state.occasions[0].id);
+  else startNewOccasion();
+}
+init().catch(e => toast(e.message, true));
+</script>
+</body>
+</html>
